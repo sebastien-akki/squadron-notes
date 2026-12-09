@@ -1,3 +1,7 @@
+## 0.3.1 · 2026-12-09
+
+- The panel speaks the language you chose in Squadron's settings, from Squadron 0.86, and switches as soon as you change it.
+
 ## 0.3.0 · 2026-12-09
 
 - Open items, at the top of the list: the unticked checklist lines of every note, ticked in place, with Undo.

@@ -1,8 +1,4 @@
-// shortcut: the system's language, not Squadron's: the extension API does not give it yet.
-const lang = [...(navigator.languages || []), navigator.language, 'en'].map((l) => (l || '').slice(0, 2).toLowerCase()).find((l) => l === 'en' || l === 'fr')
-document.documentElement.lang = lang
-
-const T = {
+const TEXTS = {
   en: {
     loading: 'Loading notes…',
     search: 'Search the notes',
@@ -111,7 +107,11 @@ const T = {
       unknown: 'Squadron n’a pas pu le faire. Fermez le panneau et rouvrez-le.',
     },
   },
-}[lang]
+}
+
+let lang = [...(navigator.languages || []), navigator.language, 'en'].map((l) => (l || '').slice(0, 2).toLowerCase()).find((l) => l in TEXTS)
+let T = TEXTS[lang]
+document.documentElement.lang = lang
 
 const h = (tag, props = {}, ...children) => {
   const el = document.createElement(tag)
@@ -187,8 +187,8 @@ const Store = (() => {
   S.title = (text) => (lines(text)[0] || '').replace(/^#+\s*/, '').slice(0, 80) || T.untitled
   S.preview = (text) => (lines(text)[1] || '').replace(/^[-*+] (\[[ xX]\] )?/, '').slice(0, 140)
   S.tasks = (text) => Md.parse(text).filter((b) => b.kind === 'task')
-  const rel = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
   S.when = (at) => {
+    const rel = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
     const m = Math.round((at - Date.now()) / 60000)
     if (m > -1) return rel.format(0, 'minute')
     if (m > -60) return rel.format(m, 'minute')
@@ -594,5 +594,13 @@ addEventListener('keydown', (e) => {
   back()
 })
 
+// Squadron before 0.86 has no squadron.language: the page keeps the system's language.
+squadron.language?.((l) => {
+  if (!(l in TEXTS) || l === lang) return
+  lang = l
+  T = TEXTS[l]
+  document.documentElement.lang = l
+  render()
+})
 render()
 Store.start()
