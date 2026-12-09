@@ -1,4 +1,3 @@
-// Just enough Markdown to read a note and tick its checklists; the page only ever adds it as text.
 const Md = (() => {
   const TASK = /^(\s*)[-*+] \[([ xX])\] (.*)$/
   const ITEM = /^(\s*)([-*+]|\d+[.)]) (.*)$/

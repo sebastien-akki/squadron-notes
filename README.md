@@ -4,11 +4,12 @@ Private notes for each Squadron project, next to your agents.
 
 ## Use
 
-- Click **Notes** in an agent's toolbar. The panel lists the notes of the agent's project, newest first, with a search box.
-- **New note** opens an empty note. The first line is its title. Every change is saved as you type.
-- **Read** shows the note with its Markdown: headings, lists, bold, code, and `- [ ]` checklists ticked with one click; **Edit** goes back to the text. **Pin** keeps a note at the top of the list. **Escape** goes back to the list.
-- **Put in my message** adds the selected text, or the whole note without a selection, to the message you are writing to the agent.
-- **Delete** asks for a second click.
+- Click **Notes** in an agent's toolbar. The panel lists the notes of the agent's project, pinned ones first, then newest first, with a search box. Each row shows how far its checklist has gone and has its own pin button.
+- **Open items**, at the top of the list, gathers the unticked `- [ ]` lines of every note, three per note. Tick one to save it in its note; **Undo** unticks it.
+- **New note** opens an empty note. The first line is its title. Every change is saved as you type; a failed save offers **Retry**.
+- **Read** shows the note with its Markdown: headings, lists, bold, code, `https://` links that open in your browser, and checklists ticked with one click. **Edit** shows the text. **Escape** goes back to the list.
+- **Put the note in my message** adds the whole note to the message you are writing to the agent; with text selected, it becomes **Put the selection in my message**.
+- **Delete** asks in the note, naming it, with **Cancel**.
 - Agents can call `notes_list`, `notes_read` and `notes_append`. Claude Code asks you before each call. When an agent adds to a note you are writing, both texts are kept.
 
 Notes stay in Squadron, on this computer. They are never written to the project's repository.
