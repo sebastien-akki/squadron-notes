@@ -1,3 +1,13 @@
+## 0.3.0 · 2026-12-09
+
+- Open items, at the top of the list: the unticked checklist lines of every note, ticked in place, with Undo.
+- Pin or unpin a note right from the list, and see how far each checklist has gone.
+- Read and Edit are tabs, and the main button says what it puts in your message: the selection or the note.
+- Deleting a note asks in the note, names it, and lets you cancel.
+- Retry a save that failed.
+- Links in a note open in your browser when you read it.
+- The keyboard focus shows everywhere, and the panel follows Squadron's look.
+
 ## 0.2.0 · 2026-11-24
 
 - Pin a note to keep it at the top of the list.

@@ -130,7 +130,7 @@ fn answer(kind: &str, agent: &Agent, message: &Value) -> Result<Value, String> {
             host::insert_prompt(&agent.id, &text("text"));
             json!({ "type": "inserted" })
         }
-        _ => return Err(format!("Unknown request {kind}.")),
+        _ => return Err("unknown".into()),
     })
 }
 
