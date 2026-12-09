@@ -1,3 +1,7 @@
+## 0.3.1 · 2026-12-09
+
+- Le panneau parle la langue choisie dans les réglages de Squadron, à partir de Squadron 0.86, et en change dès que vous la changez.
+
 ## 0.3.0 · 2026-12-09
 
 - « À faire » en tête de liste : les cases non cochées de toutes vos notes, à cocher sur place, avec Annuler.
