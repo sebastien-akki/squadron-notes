@@ -1,6 +1,6 @@
 # Notes
 
-Private notes for each Squadron project, next to your agents.
+Private notes for each Squadron project, next to your agents, and a Notes page for those tied to no project.
 
 ## Use
 
@@ -10,13 +10,15 @@ Private notes for each Squadron project, next to your agents.
 - **Read** shows the note with its Markdown: headings, lists, bold, code, `https://` links that open in your browser, and checklists ticked with one click. **Edit** shows the text. **Escape** goes back to the list.
 - **Put the note in my message** adds the whole note to the message you are writing to the agent; with text selected, it becomes **Put the selection in my message**.
 - **Delete** asks in the note, naming it, with **Cancel**.
-- Agents can call `notes_list`, `notes_read` and `notes_append`. Claude Code asks you before each call. When an agent adds to a note you are writing, both texts are kept.
+- **Notes outside projects**, in the panel, opens the **Notes** page of the header's Extensions menu, or says where to find it when Squadron refuses: your notes tied to no project, the list on the left and the open note on the right. There the main button is **Copy the note** (or **Copy the selection**), since no agent is attached.
+- **Move out of the project**, in a note's header, moves it to the Notes page; on that page, **Move to a project** puts it in the project you pick. Both offer **Undo**.
+- Agents can call `notes_list`, `notes_read` and `notes_append`. Claude Code asks you before each call. With `outside: true` they reach the notes outside projects, which they are told to do only when you ask. When an agent adds to a note you are writing, both texts are kept.
 
 Notes stay in Squadron, on this computer. They are never written to the project's repository.
 
 ## What it asks Squadron for
 
-Nothing: no program, no network, no access to your agents or projects. The notes live in the extension's storage, keyed by the project's opaque id, so renaming or moving the project keeps them. Squadron keeps 1 MB for the extension; a note holds 100,000 characters at most, and the panel says so when the storage is full.
+`projects: ["read"]`: the names of your projects and their opaque ids, so that **Move to a project** on the Notes page can list them. Never their folders. No program, no network, no access to your agents. The notes live in the extension's storage, keyed by the project's opaque id, so renaming or moving the project keeps them. Squadron keeps 1 MB for the extension; a note holds 100,000 characters at most, and the panel says so when the storage is full.
 
 ## Build
 

@@ -1,3 +1,12 @@
+## 0.4.0 · 2026-12-10
+
+- Notes outside projects: a Notes page in the Extensions menu of the header, for what belongs to no project, with its list and the open note side by side.
+- Move a note out of its project from the panel, or into a project from the Notes page, with Undo.
+- From any project's panel, Notes outside projects opens that page, or tells you where to find it.
+- On the Notes page, the main button copies the note or the selection, to paste it in any message.
+- Agents read and add to the notes outside projects with `outside: true`, only when you ask them.
+- Needs Squadron 0.81 or later.
+
 ## 0.3.1 · 2026-12-09
 
 - The panel speaks the language you chose in Squadron's settings, from Squadron 0.86, and switches as soon as you change it.
