@@ -1,15 +1,15 @@
 {
   "id": "notes",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "api": 1,
-  "squadron": ">=0.73.0",
+  "squadron": ">=0.81.0",
   "name": {
     "en": "Notes",
     "fr": "Notes"
   },
   "description": {
-    "en": "Private notes for each project, next to your agents: write them, put one in your message, and let agents read or add to them",
-    "fr": "Des notes privées pour chaque projet, à côté de vos agents : les écrire, en mettre une dans votre message, et laisser les agents les lire ou les compléter"
+    "en": "Private notes for each project, next to your agents, and a Notes page for those tied to no project: write them, put one in your message, and let agents read or add to them",
+    "fr": "Des notes privées pour chaque projet, à côté de vos agents, et une page Notes pour celles liées à aucun projet : les écrire, en mettre une dans votre message, et laisser les agents les lire ou les compléter"
   },
   "logo": "logo.svg",
   "wasm": "target/wasm32-wasip2/release/notes.wasm",
@@ -17,6 +17,14 @@
     "panels": [
       {
         "id": "main",
+        "title": {
+          "en": "Notes",
+          "fr": "Notes"
+        },
+        "page": "panel/index.html"
+      },
+      {
+        "id": "page",
         "title": {
           "en": "Notes",
           "fr": "Notes"
@@ -40,29 +48,58 @@
         "action": {
           "panel.open": "main"
         }
+      },
+      {
+        "slot": "header.pages",
+        "id": "page",
+        "label": {
+          "en": "Notes",
+          "fr": "Notes"
+        },
+        "hint": {
+          "en": "Your notes tied to no project",
+          "fr": "Vos notes liées à aucun projet"
+        },
+        "icon": "logo",
+        "action": {
+          "panel.open": "page"
+        }
       }
     ],
     "tools": [
       {
         "name": "list",
-        "description": "Lists the user's private notes for this Squadron project: the id and title of each, pinned ones first and marked."
+        "description": "Lists the user's private notes for this Squadron project, or those tied to no project with outside true: the id and title of each, pinned ones first and marked.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "outside": {
+              "type": "boolean",
+              "description": "true for the user's notes tied to no project, kept on Squadron's Notes page. Only when the user asks about those notes."
+            }
+          }
+        }
       },
       {
         "name": "read",
-        "description": "Reads one of the user's private notes for this Squadron project by its id, or all of them without an id.",
+        "description": "Reads one of the user's private notes for this Squadron project by its id, or all of them without an id. With outside true, the notes tied to no project.",
         "input": {
           "type": "object",
           "properties": {
             "id": {
               "type": "string",
               "description": "The id of the note, as notes_list gives it. Leave it out to read every note."
+            },
+            "outside": {
+              "type": "boolean",
+              "description": "true for the user's notes tied to no project, kept on Squadron's Notes page. Only when the user asks about those notes."
             }
           }
         }
       },
       {
         "name": "append",
-        "description": "Adds text at the end of one of the user's private notes for this Squadron project, or to a new note without an id. Use it only when the user asks you to note something.",
+        "description": "Adds text at the end of one of the user's private notes for this Squadron project, or to a new note without an id. With outside true, the notes tied to no project. Use it only when the user asks you to note something.",
         "input": {
           "type": "object",
           "properties": {
@@ -73,6 +110,10 @@
             "id": {
               "type": "string",
               "description": "The id of the note to add to, as notes_list gives it. Leave it out to start a new note, whose first line is its title."
+            },
+            "outside": {
+              "type": "boolean",
+              "description": "true for the user's notes tied to no project, kept on Squadron's Notes page. Only when the user asks about those notes."
             }
           },
           "required": [
@@ -80,6 +121,11 @@
           ]
         }
       }
+    ]
+  },
+  "permissions": {
+    "projects": [
+      "read"
     ]
   }
 }

@@ -1,3 +1,12 @@
+## 0.4.0 · 2026-12-10
+
+- Des notes hors projet : une page Notes dans le menu Extensions de l’en-tête, pour ce qui n’appartient à aucun projet, avec la liste et la note ouverte côte à côte.
+- Sortez une note de son projet depuis le panneau, ou mettez-la dans un projet depuis la page Notes, avec Annuler.
+- Depuis le panneau de n’importe quel projet, Notes hors projet ouvre cette page, ou vous dit où la trouver.
+- Sur la page Notes, le bouton principal copie la note ou la sélection, pour la coller dans n’importe quel message.
+- Les agents lisent et complètent les notes hors projet avec `outside: true`, seulement quand vous le leur demandez.
+- Nécessite Squadron 0.81 ou plus récent.
+
 ## 0.3.1 · 2026-12-09
 
 - Le panneau parle la langue choisie dans les réglages de Squadron, à partir de Squadron 0.86, et en change dès que vous la changez.

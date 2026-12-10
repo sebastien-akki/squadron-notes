@@ -41,6 +41,23 @@ const TEXTS = {
     insertNote: 'Put the note in my message',
     insertSelection: 'Put the selection in my message',
     insertHint: 'Adds it to the message you are writing to the agent',
+    copyNote: 'Copy the note',
+    copySelection: 'Copy the selection',
+    copyHint: 'Copies it, to paste it in any message',
+    copied: 'Copied.',
+    outside: 'Notes outside projects',
+    outsideHint: 'Opens the Notes page of the header, for notes tied to no project',
+    pageEmptyTitle: 'No notes outside projects yet',
+    pageEmptyText: 'For what belongs to no project: your week, prompts that work, a reading list. They stay in Squadron, on this computer.',
+    pick: 'Open a note on the left, or start a new one.',
+    close: 'Close the note',
+    closeHint: 'Close the note (Esc)',
+    moveOut: 'Move out of the project',
+    moveOutHint: 'Moves it to the notes outside projects',
+    moveTo: 'Move to a project',
+    movedOut: 'Moved out of the project: ',
+    movedTo: (p) => `Moved to ${p}: `,
+    pageFailed: 'Open Notes from the Extensions menu, at the top of the window.',
     emptyNote: 'Empty note.',
     saving: 'Saving…',
     saved: 'Saved',
@@ -95,6 +112,23 @@ const TEXTS = {
     insertNote: 'Mettre la note dans mon message',
     insertSelection: 'Mettre la sélection dans mon message',
     insertHint: 'L’ajoute au message que vous écrivez à l’agent',
+    copyNote: 'Copier la note',
+    copySelection: 'Copier la sélection',
+    copyHint: 'La copie, pour la coller dans n’importe quel message',
+    copied: 'Copiée.',
+    outside: 'Notes hors projet',
+    outsideHint: 'Ouvre la page Notes de l’en-tête, pour les notes liées à aucun projet',
+    pageEmptyTitle: 'Pas encore de note hors projet',
+    pageEmptyText: 'Pour ce qui n’appartient à aucun projet : votre semaine, des prompts qui marchent, une liste de lecture. Elles restent dans Squadron, sur cet ordinateur.',
+    pick: 'Ouvrez une note à gauche, ou commencez-en une nouvelle.',
+    close: 'Fermer la note',
+    closeHint: 'Fermer la note (Échap)',
+    moveOut: 'Sortir du projet',
+    moveOutHint: 'La range dans les notes hors projet',
+    moveTo: 'Mettre dans un projet',
+    movedOut: 'Sortie du projet : ',
+    movedTo: (p) => `Mise dans ${p} : `,
+    pageFailed: 'Ouvrez Notes depuis le menu Extensions, en haut de la fenêtre.',
     emptyNote: 'Note vide.',
     saving: 'Enregistrement…',
     saved: 'Enregistrée',
@@ -139,6 +173,11 @@ const PATHS = {
   edit: '<path d="m10 3.5 2.5 2.5L6 12.5H3.5V10z"/>',
   read: '<path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><circle cx="8" cy="8" r="1.6"/>',
   chevron: '<path d="m6 4 4 4-4 4"/>',
+  out: '<path d="M9 3.5H3.5v9H9"/><path d="M7 8h6.5M11 5.5 13.5 8 11 10.5"/>',
+  into: '<path d="M2.5 4.5a1 1 0 0 1 1-1h3L8 5h4.5a1 1 0 0 1 1 1v5.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M6 9h4.5M8.5 7l2 2-2 2"/>',
+  copy: '<rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.5"/><path d="M10.5 5.5v-2h-7v7h2"/>',
+  close: '<path d="m4 4 8 8M12 4l-8 8"/>',
+  page: '<path d="M9 3h4v4M13 3 7.5 8.5"/><path d="M11 9.5v3.5H3V5h3.5"/>',
 }
 const icon = (name) =>
   h('span', { className: 'ico', 'aria-hidden': 'true', html: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>` })
@@ -176,7 +215,7 @@ const Store = (() => {
   let seq = 0
   let timer = 0
   let creating = false
-  const S = { project: null, notes: null, draft: null, status: { text: '' } }
+  const S = { project: null, scope: 'project', projects: [], moved: null, notes: null, draft: null, status: { text: '' } }
   const emit = (why) => subs.forEach((cb) => cb(why))
   const say = (text, kind = '', about = '') => {
     S.status = { text, ok: kind === 'ok', error: kind === 'error', about }
@@ -266,6 +305,17 @@ const Store = (() => {
     emit('notes')
   }
   S.insert = (text) => text.trim() && send('insert', { text })
+  S.say = say
+  S.page = () => (say(''), send('page'))
+  S.move = (id, from, to, back = false) => {
+    if (S.draft && S.draft.id === id) {
+      S.flush()
+      S.draft = null
+      emit('draft')
+    }
+    S.moved = null
+    send('move', { id, from, into: to, back })
+  }
   S.start = () => send('ready')
 
   squadron.on((msg) => {
@@ -273,6 +323,8 @@ const Store = (() => {
     switch (msg.type) {
       case 'init':
         S.project = msg.project
+        S.scope = msg.scope || 'project'
+        S.projects = msg.projects || []
         S.notes = msg.notes
         return emit('notes')
       case 'list': {
@@ -316,6 +368,10 @@ const Store = (() => {
         }
         return emit('notes')
       }
+      case 'moved':
+        S.notes = msg.notes
+        S.moved = msg.back ? null : { id: msg.note.id, title: S.title(msg.note.text), from: msg.from, to: msg.into }
+        return emit('notes')
       case 'deleted':
       case 'pinned':
         S.notes = msg.notes
@@ -340,8 +396,9 @@ const Store = (() => {
 })()
 
 const app = document.getElementById('app')
-const ui = { query: '', mode: 'edit', confirm: false, sel: false, tick: null }
+const ui = { query: '', mode: 'edit', confirm: false, sel: false, tick: null, menu: false }
 let box = null
+const wide = () => Store.scope === 'outside'
 
 function statusLine() {
   const s = Store.status
@@ -364,7 +421,7 @@ function row(n) {
   const name = Store.title(n.text)
   return h(
     'li',
-    { className: 'row' },
+    { className: 'row', 'aria-current': Store.draft && Store.draft.id === n.id ? 'true' : null },
     h(
       'button',
       { className: 'open', onclick: () => open(n.id) },
@@ -431,6 +488,25 @@ function untick() {
   app.querySelector(`[data-line="${t.id}:${t.line}"]`)?.focus()
 }
 
+const projectName = (id) => (Store.projects.find((p) => p.id === id) || {}).name || ''
+
+function movedBar() {
+  const m = Store.moved
+  if (!m) return null
+  return h(
+    'div',
+    { className: 'undo', role: 'status' },
+    icon('check'),
+    h('span', {}, m.to ? T.movedTo(projectName(m.to)) : T.movedOut, h('b', {}, m.title)),
+    h('button', { id: 'unmove', className: 'small', onclick: () => Store.move(m.id, m.to, m.from, true) }, T.undo),
+  )
+}
+
+function pageBar() {
+  const s = Store.status
+  return s.error && s.about === 'page' ? h('div', { className: 'undo error', role: 'alert' }, icon('alert'), h('span', {}, T.pageFailed)) : null
+}
+
 function listView() {
   const q = ui.query.toLowerCase()
   const shown = Store.notes.filter((n) => !q || n.text.toLowerCase().includes(q))
@@ -447,10 +523,19 @@ function listView() {
     },
   })
   const newNote = () => h('button', { className: 'primary', onclick: () => open(null) }, icon('plus'), T.add)
-  const top = h('div', { className: 'top' }, h('label', { className: 'search' }, icon('search'), search), newNote())
-  if (!Store.notes.length) return [emptyState(T.emptyTitle, T.emptyText, newNote())]
+  const outside = () => (wide() ? null : h('button', { title: T.outsideHint, onclick: Store.page }, icon('page'), T.outside))
+  const top = h('div', { className: 'top' }, h('label', { className: 'search' }, icon('search'), search), outside(), newNote())
+  if (!Store.notes.length) return [pageBar(), movedBar(), wide() ? emptyState(T.pageEmptyTitle, T.pageEmptyText, newNote()) : emptyState(T.emptyTitle, T.emptyText, outside(), newNote())]
   if (!shown.length) return [top, emptyState(T.noMatch(ui.query), T.noMatchText, h('button', { onclick: () => ((ui.query = ''), render()) }, T.clear))]
-  return [top, q ? null : openItems(), group(T.pinnedGroup, shown.filter((n) => n.pinned)), group(T.notesGroup, shown.filter((n) => !n.pinned))]
+  return [top, pageBar(), movedBar(), q || wide() ? null : openItems(), group(T.pinnedGroup, shown.filter((n) => n.pinned)), group(T.notesGroup, shown.filter((n) => !n.pinned))]
+}
+
+function moveButton(d) {
+  if (!wide())
+    return h('button', { className: 'ghost icon', disabled: !d.id, 'aria-label': T.moveOut, title: T.moveOutHint, onclick: () => Store.move(d.id, Store.project, '') }, icon('out'))
+  const toggle = h('button', { id: 'moveto', className: 'ghost icon', disabled: !d.id, 'aria-haspopup': 'menu', 'aria-expanded': String(ui.menu), 'aria-label': T.moveTo, title: T.moveTo, onclick: () => setMenu(!ui.menu) }, icon('into'))
+  const menu = ui.menu && h('div', { className: 'menu', role: 'menu', 'aria-label': T.moveTo }, h('p', { className: 'label' }, T.moveTo), Store.projects.map((p) => h('button', { role: 'menuitem', onclick: () => ((ui.menu = false), Store.move(d.id, '', p.id)) }, p.name)))
+  return h('div', { className: 'pop' }, toggle, menu)
 }
 
 function head() {
@@ -459,12 +544,28 @@ function head() {
   const pinned = !!(n && n.pinned)
   const tab = (mode, label, ico) => h('button', { role: 'tab', className: 'tab', 'aria-selected': String(ui.mode === mode), onclick: () => setMode(mode) }, icon(ico), label)
   return [
-    h('button', { className: 'ghost icon', 'aria-label': T.back, title: T.backHint, onclick: back }, icon('back')),
+    wide() ? null : h('button', { className: 'ghost icon', 'aria-label': T.back, title: T.backHint, onclick: back }, icon('back')),
     h('h1', {}, d.text.trim() ? Store.title(d.text) : T.add),
     h('div', { className: 'tabs', role: 'tablist', 'aria-label': T.view }, tab('read', T.read, 'read'), tab('edit', T.edit, 'edit')),
     h('button', { className: 'ghost icon', disabled: !d.id, 'aria-pressed': String(pinned), 'aria-label': pinned ? T.unpin : T.pin, title: pinned ? T.unpin : T.pinHint, onclick: () => Store.pin(d.id, !pinned) }, icon('pin')),
+    moveButton(d),
     h('button', { className: 'ghost icon', 'aria-label': T.removeNote, title: T.remove, onclick: askDelete }, icon('trash')),
+    wide() ? h('button', { className: 'ghost icon', 'aria-label': T.close, title: T.closeHint, onclick: back }, icon('close')) : null,
   ]
+}
+
+function copy(text) {
+  const done = () => Store.say(T.copied, 'ok')
+  const fallback = () => {
+    const t = h('textarea', { value: text, style: 'position: fixed; opacity: 0' })
+    document.body.append(t)
+    t.select()
+    const ok = document.execCommand('copy')
+    t.remove()
+    document.getElementById('insert')?.focus()
+    ok ? done() : Store.say(T.errors.unknown, 'error')
+  }
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done, fallback) : fallback()
 }
 
 function foot() {
@@ -477,12 +578,15 @@ function foot() {
       h('button', { id: 'cancel', onclick: () => ((ui.confirm = false), paint('foot')) }, T.cancel),
       h('button', { className: 'danger', onclick: () => ((ui.confirm = false), Store.remove(d.id)) }, T.remove),
     )
+  const take = () => (selection().trim() ? selection() : d.text)
   return h(
     'div',
     { className: 'foot-row' },
     statusLine(),
     Store.status.error && d.text !== d.base ? h('button', { className: 'ghost', onclick: Store.retry }, T.retry) : null,
-    h('button', { id: 'insert', className: 'primary', title: T.insertHint, onclick: () => Store.insert(selection().trim() ? selection() : d.text) }, icon('send'), h('span', {}, insertLabel())),
+    wide()
+      ? h('button', { id: 'insert', className: 'primary', title: T.copyHint, onclick: () => take().trim() && copy(take()) }, icon('copy'), h('span', {}, insertLabel()))
+      : h('button', { id: 'insert', className: 'primary', title: T.insertHint, onclick: () => Store.insert(take()) }, icon('send'), h('span', {}, insertLabel())),
   )
 }
 
@@ -496,15 +600,16 @@ function page() {
   return h('div', { className: 'md reader' }, reader(d.text, (line) => Store.toggle(d.id, line)))
 }
 
-// Repaint only the header and footer while typing, so the textarea keeps its caret.
+// Repaint only the header, footer and list while typing, so the textarea keeps its caret.
 function paint(part) {
   const at = (sel, fill) => {
     const el = app.querySelector(sel)
-    if (el) keepFocus(el, () => el.replaceChildren(...[].concat(fill())))
+    if (el) keepFocus(el, () => el.replaceChildren(...[].concat(fill()).filter(Boolean)))
   }
   if (!part || part === 'head') at('.head', head)
   if (!part || part === 'foot') at('.foot', foot)
   if (part === 'page') at('.page', page)
+  if (part === 'side') at('.side', listView)
 }
 
 function keepFocus(el, fn) {
@@ -522,7 +627,13 @@ function noteView() {
   return [h('div', { className: 'note' }, h('header', { className: 'head' }, head()), h('div', { className: 'page' }, page()), h('footer', { className: 'foot' }, foot()))]
 }
 
-const insertLabel = () => (ui.sel ? T.insertSelection : T.insertNote)
+function pageView() {
+  if (!Store.notes.length && !Store.draft) return listView()
+  const idle = () => [openItems() || h('div', { className: 'pick' }, icon('note'), h('p', {}, T.pick))]
+  return [h('div', { className: 'panes' }, h('aside', { className: 'side' }, listView()), h('section', { className: 'pane' }, Store.draft ? noteView() : idle()))]
+}
+
+const insertLabel = () => (wide() ? (ui.sel ? T.copySelection : T.copyNote) : ui.sel ? T.insertSelection : T.insertNote)
 
 document.addEventListener('selectionchange', () => {
   const sel = !!(Store.draft && selection().trim())
@@ -531,6 +642,14 @@ document.addEventListener('selectionchange', () => {
   const label = document.querySelector('#insert span:last-child')
   if (label) label.textContent = insertLabel()
 })
+
+function setMenu(on) {
+  ui.menu = on
+  paint('head')
+  ;(on ? app.querySelector('.menu [role=menuitem]') : document.getElementById('moveto'))?.focus()
+}
+
+document.addEventListener('click', (e) => ui.menu && !e.target.closest('.pop') && setMenu(false))
 
 function askDelete() {
   ui.confirm = true
@@ -550,6 +669,8 @@ function open(id) {
   ui.confirm = false
   ui.sel = false
   ui.tick = null
+  ui.menu = false
+  Store.moved = null
   if (!id) ui.mode = 'edit'
   Store.open(id)
   if (box) box.focus()
@@ -557,6 +678,7 @@ function open(id) {
 
 function back() {
   ui.confirm = false
+  ui.menu = false
   Store.close()
 }
 
@@ -564,13 +686,13 @@ function render() {
   box = null
   if (Store.notes === null) return app.replaceChildren(h('div', { className: 'loading' }, h('div', { className: 'spinner' }), h('p', {}, T.loading)))
   const view = Store.draft ? 'note' : 'list'
-  app.className = Store.draft ? 'editing' : ''
-  const fill = () => app.replaceChildren(...(Store.draft ? noteView() : listView()).filter(Boolean))
+  app.className = wide() ? 'wide' : Store.draft ? 'editing' : ''
+  const fill = () => app.replaceChildren(...(wide() ? pageView() : Store.draft ? noteView() : listView()).filter(Boolean))
   const was = app.dataset.view
   if (was === view) return keepFocus(app, fill)
   app.dataset.view = view
   fill()
-  if (was) (box || app.querySelector('.head [aria-selected=true], input[type=search]'))?.focus()
+  if (was) (box || document.getElementById('unmove') || app.querySelector('.head [aria-selected=true], input[type=search]'))?.focus()
 }
 
 Store.on((why) => {
@@ -582,11 +704,14 @@ Store.on((why) => {
     return box.setSelectionRange(a, b)
   }
   paint('head')
+  paint('side')
   if (!ui.confirm) paint('foot')
 })
 
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || !Store.draft) return
+  if (e.key !== 'Escape') return
+  if (ui.menu) return setMenu(false)
+  if (!Store.draft) return
   if (ui.confirm) {
     ui.confirm = false
     return paint('foot')
